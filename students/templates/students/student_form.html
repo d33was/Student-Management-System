@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block title %}{{ page_title }} — SMS{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1 class="page-title">{{ page_title }}</h1>
+  <a href="{% if student %}{% url 'students:student_detail' student.pk %}{% else %}{% url 'students:student_list' %}{% endif %}"
+     class="btn btn-secondary">&larr; Cancel</a>
+</div>
+
+<div class="form-card">
+  <div class="card">
+    <div class="card-header">Student Information</div>
+    <div class="card-body">
+      <form method="post" novalidate>
+        {% csrf_token %}
+
+        <!-- Name -->
+        <div class="form-group">
+          <label for="{{ form.name.id_for_label }}">{{ form.name.label }}</label>
+          <input type="text"
+                 id="{{ form.name.id_for_label }}"
+                 name="{{ form.name.html_name }}"
+                 value="{{ form.name.value|default_if_none:'' }}"
+                 class="form-control {% if form.name.errors %}is-invalid{% endif %}"
+                 placeholder="Full name" />
+          {% for err in form.name.errors %}
+          <div class="form-error">{{ err }}</div>
+          {% endfor %}
+        </div>
+
+        <!-- Email -->
+        <div class="form-group">
+          <label for="{{ form.email.id_for_label }}">{{ form.email.label }}</label>
+          <input type="email"
+                 id="{{ form.email.id_for_label }}"
+                 name="{{ form.email.html_name }}"
+                 value="{{ form.email.value|default_if_none:'' }}"
+                 class="form-control {% if form.email.errors %}is-invalid{% endif %}"
+                 placeholder="student@email.com" />
+          {% for err in form.email.errors %}
+          <div class="form-error">{{ err }}</div>
+          {% endfor %}
+        </div>
+
+        <!-- Course -->
+        <div class="form-group">
+          <label for="{{ form.course.id_for_label }}">{{ form.course.label }}</label>
+          <select id="{{ form.course.id_for_label }}"
+                  name="{{ form.course.html_name }}"
+                  class="form-control {% if form.course.errors %}is-invalid{% endif %}">
+            <option value="">— Select a course —</option>
+            {% for course in form.course.field.queryset %}
+            <option value="{{ course.pk }}"
+              {% if form.course.value|stringformat:"s" == course.pk|stringformat:"s" %}selected{% endif %}>
+              {{ course.title }}
+            </option>
+            {% endfor %}
+          </select>
+          {% for err in form.course.errors %}
+          <div class="form-error">{{ err }}</div>
+          {% endfor %}
+        </div>
+
+        <!-- Enrollment date -->
+        <div class="form-group">
+          <label for="{{ form.enrollment_date.id_for_label }}">{{ form.enrollment_date.label }}</label>
+          <input type="date"
+                 id="{{ form.enrollment_date.id_for_label }}"
+                 name="{{ form.enrollment_date.html_name }}"
+                 value="{{ form.enrollment_date.value|date:'Y-m-d'|default_if_none:'' }}"
+                 class="form-control {% if form.enrollment_date.errors %}is-invalid{% endif %}" />
+          {% for err in form.enrollment_date.errors %}
+          <div class="form-error">{{ err }}</div>
+          {% endfor %}
+        </div>
+
+        <!-- Non-field errors -->
+        {% if form.non_field_errors %}
+        <div class="alert alert-danger" style="margin-bottom:1rem">
+          {% for err in form.non_field_errors %}{{ err }}{% endfor %}
+        </div>
+        {% endif %}
+
+        <div style="display:flex;gap:.75rem;justify-content:flex-end;margin-top:1.5rem">
+          <button type="submit" class="btn btn-primary">{{ submit_label }}</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

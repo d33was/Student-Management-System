@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Error — SMS{% endblock %}
+
+{% block content %}
+<div class="error-box">
+  <div class="error-code">500</div>
+  <h2>{{ error_title|default:"Something went wrong" }}</h2>
+  <p>
+    An unexpected error occurred. The details have been logged.
+    {% if error_detail %}
+    <br /><small class="text-muted">{{ error_detail }}</small>
+    {% endif %}
+  </p>
+  <a href="{% url 'students:dashboard' %}" class="btn btn-primary">&larr; Go to Dashboard</a>
+</div>
+{% endblock %}

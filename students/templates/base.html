@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="{{ theme }}">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}Student Management System{% endblock %}</title>
+  {% load static %}
+  <link rel="stylesheet" href="{% static 'css/style.css' %}" />
+  {% block extra_head %}{% endblock %}
+</head>
+<body class="site-wrapper">
+
+  <!-- ── Navbar ── -->
+  <nav class="navbar" role="navigation" aria-label="Main navigation">
+    <div class="navbar-inner">
+      <a class="navbar-brand" href="{% url 'students:dashboard' %}">
+        &#127891; SMS
+      </a>
+
+      <ul class="navbar-nav">
+        <li>
+          <a href="{% url 'students:dashboard' %}"
+             {% if request.resolver_match.url_name == 'dashboard' %}class="active"{% endif %}>
+            Dashboard
+          </a>
+        </li>
+        {% if user.is_authenticated %}
+        <li>
+          <a href="{% url 'students:student_list' %}"
+             {% if request.resolver_match.url_name == 'student_list' %}class="active"{% endif %}>
+            Students
+          </a>
+        </li>
+        {% endif %}
+        <li>
+          <a href="{% url 'students:course_list' %}"
+             {% if request.resolver_match.url_name == 'course_list' %}class="active"{% endif %}>
+            Courses
+          </a>
+        </li>
+        {% if user.is_authenticated %}
+        <li>
+          <a href="{% url 'students:queryset_showcase' %}"
+             {% if request.resolver_match.url_name == 'queryset_showcase' %}class="active"{% endif %}>
+            ORM Demo
+          </a>
+        </li>
+        {% endif %}
+      </ul>
+
+      <div class="navbar-right">
+        {% if user.is_authenticated %}
+          <span class="navbar-user">&#128100; {{ user.username }}</span>
+          <a href="{% url 'students:preferences' %}" class="btn btn-secondary btn-sm">&#9881; Prefs</a>
+          <form method="post" action="{% url 'students:logout' %}" style="display:inline">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-secondary btn-sm">Logout</button>
+          </form>
+        {% else %}
+          <a href="{% url 'students:login' %}" class="btn btn-outline btn-sm">Login</a>
+          <a href="{% url 'students:register' %}" class="btn btn-primary btn-sm">Register</a>
+        {% endif %}
+      </div>
+    </div>
+  </nav>
+
+  <!-- ── Flash Messages ── -->
+  {% if messages %}
+  <div class="container" style="margin-top:1rem">
+    <ul class="messages">
+      {% for message in messages %}
+      <li class="alert alert-{{ message.tags }}">
+        <span>{{ message }}</span>
+        <button class="alert-close" onclick="this.parentElement.remove()" aria-label="Dismiss">&times;</button>
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+  {% endif %}
+
+  <!-- ── Main Content ── -->
+  <main>
+    <div class="container">
+      {% block content %}{% endblock %}
+    </div>
+  </main>
+
+  <!-- ── Footer ── -->
+  <footer class="site-footer">
+    <p>
+      Student Management System &mdash; Built with
+      <a href="https://www.djangoproject.com/" target="_blank" rel="noopener">Django 4.2</a>
+      &bull; &copy; {% now "Y" %} SMS Demo
+    </p>
+  </footer>
+
+  <script>
+    // Auto-dismiss alerts after 5 seconds
+    setTimeout(function () {
+      document.querySelectorAll('.alert').forEach(function (el) {
+        el.style.transition = 'opacity .4s';
+        el.style.opacity = '0';
+        setTimeout(function () { el.remove(); }, 400);
+      });
+    }, 5000);
+  </script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

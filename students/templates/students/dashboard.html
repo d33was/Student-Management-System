@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — SMS{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Dashboard</h1>
+    <p class="page-subtitle">Overview of the Student Management System</p>
+  </div>
+  {% if user.is_authenticated %}
+  <a href="{% url 'students:student_create' %}" class="btn btn-primary">&#43; Add Student</a>
+  {% endif %}
+</div>
+
+<!-- Stat cards -->
+<div class="stats-grid">
+  <div class="stat-card">
+    <span class="stat-label">Total Students</span>
+    <span class="stat-value">{{ total_students }}</span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-label">Enrolled</span>
+    <span class="stat-value">{{ enrolled_count }}</span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-label">Courses</span>
+    <span class="stat-value">{{ total_courses }}</span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-label">Unassigned</span>
+    <span class="stat-value">{{ total_students|add:enrolled_count|add:"-"|add:enrolled_count }}</span>
+  </div>
+</div>
+
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:1.25rem;flex-wrap:wrap;">
+
+  <!-- Students by course -->
+  <div class="card">
+    <div class="card-header">
+      Students per Course
+    </div>
+    <div class="card-body" style="padding:0">
+      <table>
+        <thead>
+          <tr>
+            <th>Course</th>
+            <th style="text-align:right">Students</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for course in students_by_course %}
+          <tr>
+            <td>{{ course.title }}</td>
+            <td style="text-align:right">
+              <span class="badge badge-primary">{{ course.student_count }}</span>
+            </td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="2" class="text-muted text-center" style="padding:1.5rem">No courses yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Recent enrollments -->
+  <div class="card">
+    <div class="card-header">
+      Recent Enrollments
+    </div>
+    <div class="card-body" style="padding:0">
+      <table>
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Course</th>
+            <th>Date</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for student in recent_students %}
+          <tr>
+            <td>
+              {% if user.is_authenticated %}
+              <a href="{% url 'students:student_detail' student.pk %}">{{ student.name }}</a>
+              {% else %}
+              {{ student.name }}
+              {% endif %}
+            </td>
+            <td>
+              {% if student.course %}
+              <span class="badge badge-primary">{{ student.course.title }}</span>
+              {% else %}
+              <span class="text-muted">—</span>
+              {% endif %}
+            </td>
+            <td class="text-muted">{{ student.enrollment_date|date:"M d, Y" }}</td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="3" class="text-muted text-center" style="padding:1.5rem">No students yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+{% if not user.is_authenticated %}
+<div style="margin-top:2rem;text-align:center;padding:2rem;background:var(--color-primary-lt);border-radius:var(--radius)">
+  <h2 style="margin-bottom:.5rem">Get started</h2>
+  <p class="text-muted" style="margin-bottom:1rem">Log in to manage students, view details, and more.</p>
+  <a href="{% url 'students:login' %}" class="btn btn-primary">Login</a>
+  &nbsp;
+  <a href="{% url 'students:register' %}" class="btn btn-secondary">Create account</a>
+</div>
+{% endif %}
+{% endblock %}

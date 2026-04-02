@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}{{ student.name }} — SMS{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">{{ student.name }}</h1>
+    <p class="page-subtitle">Student #{{ student.pk }}</p>
+  </div>
+  <div style="display:flex;gap:.5rem">
+    <a href="{% url 'students:student_update' student.pk %}" class="btn btn-primary">&#9998; Edit</a>
+    <a href="{% url 'students:student_delete' student.pk %}" class="btn btn-danger">&#128465; Delete</a>
+    <a href="{% url 'students:student_list' %}" class="btn btn-secondary">&larr; Back</a>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header">Student Information</div>
+  <div class="card-body">
+    <div class="detail-grid">
+
+      <div class="detail-item">
+        <div class="label">Full Name</div>
+        <div class="value">{{ student.name }}</div>
+      </div>
+
+      <div class="detail-item">
+        <div class="label">Email Address</div>
+        <div class="value">
+          <a href="mailto:{{ student.email }}">{{ student.email }}</a>
+        </div>
+      </div>
+
+      <div class="detail-item">
+        <div class="label">Course</div>
+        <div class="value">
+          {% if student.course %}
+          <span class="badge badge-primary">{{ student.course.title }}</span>
+          {% else %}
+          <span class="text-muted">Not assigned</span>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="detail-item">
+        <div class="label">Credits</div>
+        <div class="value">
+          {% if student.course %}{{ student.course.credits }}{% else %}—{% endif %}
+        </div>
+      </div>
+
+      <div class="detail-item">
+        <div class="label">Enrollment Date</div>
+        <div class="value">{{ student.enrollment_date|date:"F j, Y" }}</div>
+      </div>
+
+      <div class="detail-item">
+        <div class="label">Record Created</div>
+        <div class="value text-muted">{{ student.created_at|date:"F j, Y" }}</div>
+      </div>
+
+      <div class="detail-item">
+        <div class="label">Last Updated</div>
+        <div class="value text-muted">{{ student.updated_at|date:"F j, Y \a\t g:i A" }}</div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+{% if student.course %}
+<div class="card mt-2">
+  <div class="card-header">Course Details — {{ student.course.title }}</div>
+  <div class="card-body">
+    <p>{{ student.course.description }}</p>
+    <p class="mt-1 text-muted" style="font-size:.875rem">
+      Credits: <strong>{{ student.course.credits }}</strong>
+    </p>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

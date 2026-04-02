@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+{% block title %}ORM Demo — SMS{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">QuerySet Showcase</h1>
+    <p class="page-subtitle">Live demonstration of Django ORM operations</p>
+  </div>
+</div>
+
+<!-- aggregate() -->
+<div class="card mb-2">
+  <div class="card-header">
+    <span>aggregate()</span>
+    <code class="code-label">Student.objects.aggregate(Count, Min, Max)</code>
+  </div>
+  <div class="card-body">
+    <div class="detail-grid">
+      <div class="detail-item">
+        <div class="label">Total Students</div>
+        <div class="value">{{ stats.total }}</div>
+      </div>
+      <div class="detail-item">
+        <div class="label">Earliest Enrollment</div>
+        <div class="value">{{ stats.earliest|date:"M d, Y"|default:"—" }}</div>
+      </div>
+      <div class="detail-item">
+        <div class="label">Latest Enrollment</div>
+        <div class="value">{{ stats.latest|date:"M d, Y"|default:"—" }}</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- annotate() + filter() -->
+<div class="card mb-2">
+  <div class="card-header">
+    <span>annotate() + filter(count__gt=0) + order_by('-count')</span>
+    <code class="code-label">Course.objects.annotate(count=Count('students')).filter(count__gt=0)</code>
+  </div>
+  <div class="card-body" style="padding:0">
+    <table>
+      <thead>
+        <tr><th>Course</th><th style="text-align:right">Students</th></tr>
+      </thead>
+      <tbody>
+        {% for c in by_course %}
+        <tr>
+          <td>{{ c.title }}</td>
+          <td style="text-align:right"><span class="badge badge-primary">{{ c.count }}</span></td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="2" class="text-muted text-center" style="padding:1rem">No data.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- order_by -->
+<div class="card mb-2">
+  <div class="card-header">
+    <span>order_by('-enrollment_date')[:3]</span>
+    <code class="code-label">3 most recent enrollments</code>
+  </div>
+  <div class="card-body" style="padding:0">
+    <table>
+      <thead>
+        <tr><th>Name</th><th>Course</th><th>Date</th></tr>
+      </thead>
+      <tbody>
+        {% for s in recent %}
+        <tr>
+          <td><a href="{% url 'students:student_detail' s.pk %}">{{ s.name }}</a></td>
+          <td>{% if s.course %}<span class="badge badge-primary">{{ s.course.title }}</span>{% else %}—{% endif %}</td>
+          <td>{{ s.enrollment_date|date:"M d, Y" }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="3" class="text-muted" style="padding:1rem;text-align:center">No students.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- filter() vs exclude() -->
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem">
+  <div class="card">
+    <div class="card-header">
+      <span>filter(course=None)</span>
+      <span class="badge badge-danger">{{ no_course.count }}</span>
+    </div>
+    <div class="card-body" style="padding:0">
+      <table>
+        <tbody>
+          {% for s in no_course %}
+          <tr><td><a href="{% url 'students:student_detail' s.pk %}">{{ s.name }}</a></td></tr>
+          {% empty %}
+          <tr><td class="text-muted text-center" style="padding:.75rem">None</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <span>exclude(course=None)</span>
+      <span class="badge badge-success">{{ has_course.count }}</span>
+    </div>
+    <div class="card-body" style="padding:0">
+      <table>
+        <tbody>
+          {% for s in has_course|slice:":6" %}
+          <tr>
+            <td><a href="{% url 'students:student_detail' s.pk %}">{{ s.name }}</a></td>
+            <td class="text-muted" style="font-size:.8rem">{{ s.course.title }}</td>
+          </tr>
+          {% empty %}
+          <tr><td class="text-muted text-center" style="padding:.75rem">None</td></tr>
+          {% endfor %}
+          {% if has_course.count > 6 %}
+          <tr><td class="text-muted" style="padding:.5rem 1rem;font-size:.8rem">… and {{ has_course.count|add:"-6" }} more</td></tr>
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

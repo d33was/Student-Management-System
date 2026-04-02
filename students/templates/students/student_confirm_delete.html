@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Delete {{ student.name }} — SMS{% endblock %}
+
+{% block content %}
+<div style="max-width:480px;margin:3rem auto;text-align:center">
+  <div class="card">
+    <div class="card-body">
+      <div style="font-size:3rem;margin-bottom:1rem">&#128465;</div>
+      <h2 style="margin-bottom:.5rem">Delete Student?</h2>
+      <p class="text-muted" style="margin-bottom:1.5rem">
+        You are about to permanently delete
+        <strong>{{ student.name }}</strong> ({{ student.email }}).
+        This action cannot be undone.
+      </p>
+
+      <form method="post" style="display:flex;gap:.75rem;justify-content:center">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-danger">Yes, delete</button>
+        <a href="{% url 'students:student_detail' student.pk %}" class="btn btn-secondary">Cancel</a>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

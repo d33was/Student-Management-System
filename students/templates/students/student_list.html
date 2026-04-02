@@ -1,0 +1,149 @@
+{% extends "base.html" %}
+{% block title %}Students — SMS{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Students</h1>
+    <p class="page-subtitle">
+      {% if filtered %}
+        {{ total_count }} result{{ total_count|pluralize }} found
+      {% else %}
+        {{ total_count }} student{{ total_count|pluralize }} total
+      {% endif %}
+    </p>
+  </div>
+  <a href="{% url 'students:student_create' %}" class="btn btn-primary">&#43; Add Student</a>
+</div>
+
+<!-- Filter bar -->
+<form method="get" class="filter-bar">
+  <div class="filter-group" style="flex:2">
+    <label for="search-input">Search</label>
+    <input id="search-input" type="text" name="search" value="{{ search }}"
+           class="form-control" placeholder="Name or email…" />
+  </div>
+
+  <div class="filter-group">
+    <label for="course-select">Course</label>
+    <select id="course-select" name="course" class="form-control">
+      <option value="">All courses</option>
+      {% for c in form.course.field.queryset %}
+      <option value="{{ c.pk }}" {% if course_id == c.pk|stringformat:"s" %}selected{% endif %}>
+        {{ c.title }}
+      </option>
+      {% endfor %}
+    </select>
+  </div>
+
+  <div class="filter-group">
+    <label for="sort-select">Sort</label>
+    <select id="sort-select" name="sort" class="form-control">
+      <option value="name"              {% if sort == "name" %}selected{% endif %}>Name (A–Z)</option>
+      <option value="-name"             {% if sort == "-name" %}selected{% endif %}>Name (Z–A)</option>
+      <option value="enrollment_date"   {% if sort == "enrollment_date" %}selected{% endif %}>Enrolled (oldest)</option>
+      <option value="-enrollment_date"  {% if sort == "-enrollment_date" %}selected{% endif %}>Enrolled (newest)</option>
+    </select>
+  </div>
+
+  <div style="display:flex;gap:.5rem;align-items:flex-end">
+    <button type="submit" class="btn btn-primary">Filter</button>
+    {% if filtered %}
+    <a href="{% url 'students:student_list' %}" class="btn btn-secondary">Clear</a>
+    {% endif %}
+  </div>
+</form>
+
+<!-- Student table -->
+<div class="card">
+  <div class="table-wrapper">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>
+            <a href="?search={{ search }}&course={{ course_id }}&sort={% if sort == 'name' %}-name{% else %}name{% endif %}">
+              Name {% if sort == 'name' %}&#9650;{% elif sort == '-name' %}&#9660;{% endif %}
+            </a>
+          </th>
+          <th>Email</th>
+          <th>Course</th>
+          <th>
+            <a href="?search={{ search }}&course={{ course_id }}&sort={% if sort == 'enrollment_date' %}-enrollment_date{% else %}enrollment_date{% endif %}">
+              Enrolled {% if sort == 'enrollment_date' %}&#9650;{% elif sort == '-enrollment_date' %}&#9660;{% endif %}
+            </a>
+          </th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for student in page_obj %}
+        <tr>
+          <td class="text-muted">{{ forloop.counter0|add:page_obj.start_index }}</td>
+          <td>
+            <a href="{% url 'students:student_detail' student.pk %}">{{ student.name }}</a>
+          </td>
+          <td class="text-muted">{{ student.email }}</td>
+          <td>
+            {% if student.course %}
+            <span class="badge badge-primary">{{ student.course.title }}</span>
+            {% else %}
+            <span class="text-muted">—</span>
+            {% endif %}
+          </td>
+          <td>{{ student.enrollment_date|date:"M d, Y" }}</td>
+          <td>
+            <div class="td-actions">
+              <a href="{% url 'students:student_update' student.pk %}" class="btn btn-secondary btn-sm">Edit</a>
+              <a href="{% url 'students:student_delete' student.pk %}" class="btn btn-danger btn-sm">Delete</a>
+            </div>
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="6">
+            <div class="empty-state">
+              <div class="empty-icon">&#128100;</div>
+              <h3>No students found</h3>
+              <p>{% if filtered %}Try adjusting your filters.{% else %}Add your first student to get started.{% endif %}</p>
+              {% if not filtered %}
+              <a href="{% url 'students:student_create' %}" class="btn btn-primary mt-2">Add Student</a>
+              {% endif %}
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Pagination -->
+{% if page_obj.paginator.num_pages > 1 %}
+<div class="pagination">
+  {% if page_obj.has_previous %}
+    <a class="page-link" href="?page=1&search={{ search }}&course={{ course_id }}&sort={{ sort }}">&laquo; First</a>
+    <a class="page-link" href="?page={{ page_obj.previous_page_number }}&search={{ search }}&course={{ course_id }}&sort={{ sort }}">&lsaquo; Prev</a>
+  {% else %}
+    <span class="page-link disabled">&laquo; First</span>
+    <span class="page-link disabled">&lsaquo; Prev</span>
+  {% endif %}
+
+  {% for num in page_obj.paginator.page_range %}
+    {% if page_obj.number == num %}
+      <span class="page-link active">{{ num }}</span>
+    {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+      <a class="page-link" href="?page={{ num }}&search={{ search }}&course={{ course_id }}&sort={{ sort }}">{{ num }}</a>
+    {% endif %}
+  {% endfor %}
+
+  {% if page_obj.has_next %}
+    <a class="page-link" href="?page={{ page_obj.next_page_number }}&search={{ search }}&course={{ course_id }}&sort={{ sort }}">Next &rsaquo;</a>
+    <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}&search={{ search }}&course={{ course_id }}&sort={{ sort }}">Last &raquo;</a>
+  {% else %}
+    <span class="page-link disabled">Next &rsaquo;</span>
+    <span class="page-link disabled">Last &raquo;</span>
+  {% endif %}
+</div>
+{% endif %}
+{% endblock %}

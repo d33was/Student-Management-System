@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Register — SMS{% endblock %}
+
+{% block content %}
+<div style="max-width:480px;margin:2.5rem auto">
+  <div class="card">
+    <div class="card-header" style="justify-content:center;font-size:1.1rem">
+      &#128100; Create Account
+    </div>
+    <div class="card-body">
+      <form method="post" novalidate>
+        {% csrf_token %}
+
+        {% for field in form %}
+        <div class="form-group">
+          <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {% if field.field.widget.input_type == 'password' %}
+          <input type="password"
+                 id="{{ field.id_for_label }}"
+                 name="{{ field.html_name }}"
+                 class="form-control {% if field.errors %}is-invalid{% endif %}"
+                 autocomplete="new-password" />
+          {% else %}
+          <input type="{{ field.field.widget.input_type }}"
+                 id="{{ field.id_for_label }}"
+                 name="{{ field.html_name }}"
+                 value="{{ field.value|default_if_none:'' }}"
+                 class="form-control {% if field.errors %}is-invalid{% endif %}" />
+          {% endif %}
+          {% for err in field.errors %}<div class="form-error">{{ err }}</div>{% endfor %}
+          {% if field.help_text %}<div class="form-help">{{ field.help_text }}</div>{% endif %}
+        </div>
+        {% endfor %}
+
+        {% if form.non_field_errors %}
+        <div class="alert alert-danger" style="margin-bottom:1rem">
+          {% for err in form.non_field_errors %}{{ err }}{% endfor %}
+        </div>
+        {% endif %}
+
+        <button type="submit" class="btn btn-primary" style="width:100%">Create Account</button>
+      </form>
+
+      <p class="text-muted text-center mt-2" style="font-size:.875rem">
+        Already have an account? <a href="{% url 'students:login' %}">Sign in</a>
+      </p>
+    </div>
+  </div>
+</div>
+{% endblock %}

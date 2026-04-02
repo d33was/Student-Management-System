@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Courses — SMS{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Courses</h1>
+    <p class="page-subtitle">{{ courses.count }} course{{ courses.count|pluralize }} available</p>
+  </div>
+</div>
+
+{% if courses %}
+<div class="course-grid">
+  {% for course in courses %}
+  <div class="course-card">
+    <h3>{{ course.title }}</h3>
+    <p>{{ course.description }}</p>
+    <div class="course-meta">
+      <span>&#127979; {{ course.credits }} credits</span>
+      <span>&#128100; {{ course.student_count }} student{{ course.student_count|pluralize }}</span>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="empty-state">
+  <div class="empty-icon">&#127979;</div>
+  <h3>No courses yet</h3>
+  <p>Run <code>python manage.py seed_data</code> to add sample courses.</p>
+</div>
+{% endif %}
+{% endblock %}
